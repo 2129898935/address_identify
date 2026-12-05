@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+.vscode/
+
+# Secrets (NEVER commit .env!)
+.env
+
+# Raw sensitive data & datasets (NEVER commit or push!)
+data/
+colab_upload_bundle/
+outputs/preds/
+outputs/models/
+outputs/reports/archive_failed/
+*.parquet
+*.duckdb
+*.faiss
+
+# Local private markdown notes & SOPs
+md/
