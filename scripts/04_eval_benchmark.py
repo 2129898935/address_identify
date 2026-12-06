@@ -196,6 +196,7 @@ def main() -> None:
     parser.add_argument("--baseline-v1", action="store_true", help="Evaluate production V1 baseline")
     parser.add_argument("--pred", type=Path, default=None, help="Path to model prediction jsonl")
     parser.add_argument("--name", type=str, default=None, help="Run name for report")
+    parser.add_argument("--stage", type=str, default="", help="Optional subfolder under outputs/reports (e.g. baseline, sft, dpo, grpo, failed)")
     args = parser.parse_args()
 
     golden_path = args.golden if args.golden.exists() else (EVAL_DIR / "hz_golden_eval_1200.jsonl")
@@ -212,7 +213,7 @@ def main() -> None:
         raise SystemExit("Specify either --baseline-v1 or --pred <path>")
 
     report = evaluate(golden, preds, run_name)
-    out_dir = OUTPUTS_DIR / "reports"
+    out_dir = (OUTPUTS_DIR / "reports" / args.stage) if args.stage else (OUTPUTS_DIR / "reports")
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"eval_{run_name}.json"
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

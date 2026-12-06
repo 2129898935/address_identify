@@ -14,7 +14,7 @@ data/
 colab_upload_bundle/
 outputs/preds/
 outputs/models/
-outputs/reports/archive_failed/
+outputs/reports/failed/
 *.parquet
 *.duckdb
 *.faiss
