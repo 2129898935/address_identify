@@ -77,16 +77,23 @@ def _load_funnel_module():
     return mod
 
 
-def find_gguf_path() -> Path | None:
+def find_gguf_paths() -> tuple[Path | None, Path | None]:
+    """Return (base_or_merged_gguf, optional_lora_gguf)."""
     models_dir = OUTPUTS_DIR / "models"
-    preferred = models_dir / "qwen3_4b_grpo_q4_k_m.gguf"
-    if preferred.exists():
-        return preferred
+    merged = models_dir / "qwen3_4b_grpo_q4_k_m.gguf"
+    if merged.exists():
+        return merged, None
+
+    base_gguf = models_dir / "qwen3_4b_base_gguf" / "Qwen3-4B-Q4_K_M.gguf"
+    lora_gguf = models_dir / "grpo_final_lora.gguf"
+    if base_gguf.exists() and lora_gguf.exists():
+        return base_gguf, lora_gguf
+
     if models_dir.exists():
-        cands = sorted(models_dir.glob("*.gguf"), key=lambda p: p.stat().st_mtime, reverse=True)
+        cands = [p for p in sorted(models_dir.rglob("*.gguf"), key=lambda p: p.stat().st_mtime, reverse=True) if "lora" not in p.name.lower()]
         if cands:
-            return cands[0]
-    return None
+            return cands[0], (lora_gguf if lora_gguf.exists() else None)
+    return None, None
 
 
 @st.cache_resource(show_spinner="正在初始化杭州 2026 区划库与群体反刷单索引...")
@@ -102,17 +109,21 @@ def load_stage12_resources():
     return funnel_mod, engine, brushing_keys
 
 
-@st.cache_resource(show_spinner="首次加载本地 Qwen3-4B GRPO (GGUF) 模型中，约需 2~3 秒...")
-def load_local_gguf(model_path_str: str):
+@st.cache_resource(show_spinner="首次加载本地 Qwen3-4B + GRPO LoRA (GGUF) 模型中，约需 2~3 秒...")
+def load_local_gguf(model_path_str: str, lora_path_str: str | None = None):
     from llama_cpp import Llama
 
     n_threads = max(4, min(12, (os.cpu_count() or 8) // 2 + 2))
-    return Llama(
-        model_path=model_path_str,
-        n_ctx=1024,
-        n_threads=n_threads,
-        verbose=False,
-    )
+    kwargs: dict[str, Any] = {
+        "model_path": model_path_str,
+        "n_ctx": 1024,
+        "n_threads": n_threads,
+        "verbose": False,
+    }
+    if lora_path_str:
+        kwargs["lora_path"] = lora_path_str
+        kwargs["lora_scale"] = 1.0
+    return Llama(**kwargs)
 
 
 def infer_gguf(llm, addr: str) -> tuple[dict[str, Any], str]:
@@ -134,7 +145,8 @@ def infer_gguf(llm, addr: str) -> tuple[dict[str, Any], str]:
         parsed = AddressNormOutput.model_validate_json(cleaned).model_dump()
     except Exception:
         try:
-            obj = json.loads(cleaned)
+            start = cleaned.find("{")
+            obj, _ = json.JSONDecoder().raw_decode(cleaned[start:] if start >= 0 else cleaned)
             parsed = AddressNormOutput.model_validate(obj).model_dump()
         except Exception:
             parsed = AddressNormOutput(pure_address=addr).model_dump()
@@ -161,7 +173,7 @@ def infer_remote_api(base_url: str, addr: str) -> tuple[dict[str, Any], str]:
 # UI Layout (Minimal Centered Dispatch Tester)
 # ---------------------------------------------------------------------------
 funnel_mod, engine, brushing_keys = load_stage12_resources()
-gguf_path = find_gguf_path()
+gguf_path, lora_gguf_path = find_gguf_paths()
 
 if "remote_api_url" not in st.session_state:
     st.session_state.remote_api_url = ""
@@ -173,8 +185,10 @@ with st.container(horizontal=True, vertical_alignment="center"):
     st.title("杭州运单地址实时校勘测试", icon=":material/edit_location_alt:", anchor=False)
     if remote_url:
         st.badge("Colab T4 接口模式", icon=":material/cloud_done:", color="green")
+    elif gguf_path and lora_gguf_path:
+        st.badge("本地离线模式 (Qwen3-4B + GRPO LoRA)", icon=":material/memory:", color="green")
     elif gguf_path:
-        st.badge("本地 GGUF 已就绪", icon=":material/memory:", color="green")
+        st.badge("本地离线模式 (GGUF)", icon=":material/memory:", color="green")
     else:
         st.badge("规则预览模式", icon=":material/link:", color="orange")
 
@@ -250,12 +264,12 @@ if run_clicked:
                 st.error(f"调用 Colab 接口失败：{exc}", title="远程推理请求失败", icon=":material/error:")
                 st.stop()
         elif gguf_path:
-            llm = load_local_gguf(str(gguf_path))
+            llm = load_local_gguf(str(gguf_path), str(lora_gguf_path) if lora_gguf_path else None)
             t0 = time.perf_counter()
             with st.spinner("本地 CPU 推理中（i7-12700 多线程，通常 4~6 秒）..."):
                 llm_out, _ = infer_gguf(llm, proc_in)
             t_llm = time.perf_counter() - t0
-            backend_label = f"本地 GGUF 推理：{t_llm:.2f} s"
+            backend_label = f"本地离线推理：{t_llm:.2f} s"
         else:
             norm_a = normalize_text_lossless(proc_in)
             d_n, t_n, _ = funnel_mod.detect_input_district_township(norm_a, engine)
