@@ -57,13 +57,49 @@ LABEL_META: dict[str, tuple[str, str, str]] = {
     "ADMIN_CONFLICT": ("区划冲突", "blue", ":material/wrong_location:"),
 }
 
-PRESET_EXAMPLES: dict[str, str] = {
-    "商铺数字保护": "浙江省杭州市萧山区瓜沥镇坎红路13781380号光明水果店旁沙县小吃送货上门不要放驿站",
-    "复杂派送备注": "浙江省杭州市西湖区蒋村街道五常港路万科庐1期19-2-603麻烦送货上门放丰巢拒收电话13812345678",
-    "跨镇街刷单": "浙江省杭州市拱墅区上塘街道湖州东路400号怡华便利店",
-    "物理极值刷单": "浙江省杭州市拱墅区潮鸣街道大树路1088号11栋91单元5241室",
-    "老旧区划升级": "浙江省杭州市余杭区临平街道五州路43号酷朵工厂店一楼",
-    "跨市行政冲突": "浙江省宁波市鄞州区杭州市临平区南苑街道西安社区西区597号中宇小区4860间",
+PRESET_EXAMPLES: dict[str, list[str]] = {
+    "商铺数字保护": [
+        "浙江省杭州市萧山区瓜沥镇坎红路13781380号光明水果店旁沙县小吃送货上门不要放驿站",
+        "浙江省杭州市上城区南星街道凤山路79号院小店",
+        "浙江省杭州市萧山区临浦镇临东路10香烟店",
+        "浙江省杭州市萧山区新街街道新农都叶盛科创园3区3317MLEEJIA",
+        "浙江省杭州市临安区锦南街道福兴路2号御城涵园3A501",
+    ],
+    "复杂派送备注": [
+        "浙江省杭州市西湖区蒋村街道五常港路万科庐1期19-2-603麻烦送货上门放丰巢拒收电话13812345678",
+        "浙江省杭州市上城区三村佳苑2号楼2单元2栋601放驿站投诉送上门",
+        "浙江省杭州市上城区湖滨街道铂思湾酒店放前台",
+        "浙江省杭州市西湖区转塘街道良户家苑12幢两单元401送门口谢谢",
+        "浙江省杭州市临安区玲珑街道潭村15号3楼麻烦放里面电梯口",
+    ],
+    "跨镇街刷单": [
+        "浙江省杭州市拱墅区上塘街道湖州东路400号怡华便利店",
+        "浙江省杭州市拱墅区上塘街道湖州东路400号美美理发店后门",
+        "浙江省杭州市萧山区宁围街道振宁路13号4号楼4楼3A10室",
+        "浙江省杭州市拱墅区祥符街道华电弄99号至8号顺利便利店",
+        "浙江省杭州市拱墅区潮鸣街道大树路888号地缘小区9座A区4栋209室",
+    ],
+    "物理极值刷单": [
+        "浙江省杭州市拱墅区潮鸣街道大树路1088号11栋91单元5241室",
+        "浙江省杭州市临平区南苑街道西安社区西区820号小吃街店铺208栋284室",
+        "浙江省杭州市临平区乔司街道艺尚小镇西区570号芳芳府A01座小吃街店铺413栋137号",
+        "浙江省杭州市临平区南苑街道西安社区西区820号小吃街店铺399栋481室",
+        "浙江省杭州市临平区南苑街道西安社区西区882号楼村中路十号院还湖小区82楼34单元A7295",
+    ],
+    "老旧区划升级": [
+        "浙江省杭州市余杭区临平街道五州路43号酷朵工厂店一楼",
+        "浙江省杭州市余杭区临平街道临平丝绸城A183",
+        "浙江省杭州市余杭区南苑街道河南埭路82-85号毛毛水果东湖立交桥店",
+        "浙江省杭州市余杭区临平运河街道五洲路42-1号轻云城1011号10楼1011",
+        "浙江省杭州市江干区南肖埠庆和苑6幢2-502室",
+    ],
+    "跨市行政冲突": [
+        "浙江省宁波市鄞州区杭州市临平区南苑街道西安社区西区597号中宇小区4860间",
+        "浙江省台州市椒江区杭州市临平区南苑街道西安社区西区586号咕噜府6018座振免店铺26栋703室",
+        "浙江省台州市黄岩区杭州市临平区南苑街道西安社区西区583号中宇小区28260",
+        "浙江省嘉兴市秀洲区杭州市临平区南苑街道西安社区西区512号中宇小区5398间",
+        "浙江省台州市路桥区杭州市临平区南苑街道西安社区西区581号中宇小区7312间",
+    ],
 }
 
 
@@ -213,22 +249,50 @@ with st.container(border=True):
             except Exception as exc:
                 st.error(f"连接失败：{exc}", icon=":material/error:")
 
-# Session state for input box
+# Session state for preset dropdowns & freely editable input box
+preset_cats = list(PRESET_EXAMPLES.keys())
+if "preset_cat" not in st.session_state:
+    st.session_state.preset_cat = preset_cats[0]
+if "preset_addr" not in st.session_state:
+    st.session_state.preset_addr = PRESET_EXAMPLES[st.session_state.preset_cat][0]
 if "demo_input_addr" not in st.session_state:
-    st.session_state.demo_input_addr = PRESET_EXAMPLES["商铺数字保护"]
+    st.session_state.demo_input_addr = st.session_state.preset_addr
 
-# Preset pills
+
+def _on_cat_change() -> None:
+    first_addr = PRESET_EXAMPLES[st.session_state.preset_cat][0]
+    st.session_state.preset_addr = first_addr
+    st.session_state.demo_input_addr = first_addr
+
+
+def _on_addr_change() -> None:
+    st.session_state.demo_input_addr = st.session_state.preset_addr
+
+
+# Preset single-select dropdowns + editable address box (same card layout)
 with st.container(border=True):
-    st.caption("快捷填入典型测试地址")
-    pill_cols = st.columns(3, gap="small")
-    for idx, (pname, paddr) in enumerate(PRESET_EXAMPLES.items()):
-        with pill_cols[idx % 3]:
-            if st.button(pname, width="stretch", key=f"preset_{idx}"):
-                st.session_state.demo_input_addr = paddr
-                st.rerun()
+    sel_c1, sel_c2 = st.columns([1.4, 3.6], gap="small")
+    with sel_c1:
+        st.selectbox(
+            "典型场景（6 类）",
+            options=preset_cats,
+            key="preset_cat",
+            on_change=_on_cat_change,
+        )
+    with sel_c2:
+        cat_addrs = PRESET_EXAMPLES[st.session_state.preset_cat]
+        if st.session_state.preset_addr not in cat_addrs:
+            st.session_state.preset_addr = cat_addrs[0]
+        st.selectbox(
+            f"选择典型地址（{len(cat_addrs)} 条 · 单选填入下方可自由编辑）",
+            options=cat_addrs,
+            format_func=lambda s: f"[{cat_addrs.index(s) + 1}/{len(cat_addrs)}] {s}",
+            key="preset_addr",
+            on_change=_on_addr_change,
+        )
 
     addr_input = st.text_area(
-        "输入待规范化运单地址",
+        "输入待规范化运单地址（可自由编辑）",
         key="demo_input_addr",
         height=92,
         placeholder="例如：浙江省杭州市西湖区文三路100号3幢201送货上门不要放驿站...",
@@ -266,7 +330,7 @@ if run_clicked:
         elif gguf_path:
             llm = load_local_gguf(str(gguf_path), str(lora_gguf_path) if lora_gguf_path else None)
             t0 = time.perf_counter()
-            with st.spinner("本地 CPU 推理中（i7-12700 多线程，通常 4~6 秒）..."):
+            with st.spinner("本地 CPU 推理中（i7-12700 多线程，通常 8-10 秒）..."):
                 llm_out, _ = infer_gguf(llm, proc_in)
             t_llm = time.perf_counter() - t0
             backend_label = f"本地离线推理：{t_llm:.2f} s"
