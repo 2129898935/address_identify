@@ -527,28 +527,55 @@ elif active_view == "运单质检工作台":
     if not filtered:
         st.info("请放宽左侧筛选条件或清空关键词以查看样本。", title="当前条件下无匹配运单", icon=":material/search_off:")
     else:
+        filter_sig = (sel_bucket, focus_mode, kw.strip(), len(filtered))
+        if st.session_state.get("last_filter_sig") != filter_sig:
+            st.session_state.case_cursor = 0
+            st.session_state.last_filter_sig = filter_sig
+
         st.session_state.case_cursor = max(0, min(st.session_state.case_cursor, len(filtered) - 1))
+        option_labels = [
+            f"[{i + 1}/{len(filtered)}] {r['eval_id']}  {r['input_address'][:48]}"
+            for i, r in enumerate(filtered)
+        ]
+
+        def _go_prev() -> None:
+            st.session_state.case_cursor = max(0, st.session_state.case_cursor - 1)
+
+        def _go_next() -> None:
+            st.session_state.case_cursor = min(len(filtered) - 1, st.session_state.case_cursor + 1)
+
+        def _on_jump() -> None:
+            picked = st.session_state.get("jump_select")
+            if picked in option_labels:
+                st.session_state.case_cursor = option_labels.index(picked)
+
+        # Keep selectbox widget state strictly synchronized with case_cursor and current filter
+        st.session_state["jump_select"] = option_labels[st.session_state.case_cursor]
 
         n1, n2, n3, n4 = st.columns([1, 5, 1, 1.4], vertical_alignment="bottom")
         with n1:
-            if st.button("上一条", icon=":material/arrow_back:", width="stretch", disabled=st.session_state.case_cursor <= 0):
-                st.session_state.case_cursor -= 1
-                st.rerun()
-        with n2:
-            chosen_idx = st.selectbox(
-                f"命中 {len(filtered)} 条运单（快速跳转）",
-                options=list(range(len(filtered))),
-                index=st.session_state.case_cursor,
-                format_func=lambda i: f"[{i + 1}/{len(filtered)}] {filtered[i]['eval_id']}  {filtered[i]['input_address'][:48]}",
-                key="jump_select",
+            st.button(
+                "上一条",
+                icon=":material/arrow_back:",
+                width="stretch",
+                disabled=st.session_state.case_cursor <= 0,
+                on_click=_go_prev,
             )
-            if chosen_idx != st.session_state.case_cursor:
-                st.session_state.case_cursor = chosen_idx
-                st.rerun()
+        with n2:
+            st.selectbox(
+                f"命中 {len(filtered)} 条运单（快速跳转）",
+                options=option_labels,
+                key="jump_select",
+                on_change=_on_jump,
+            )
         with n3:
-            if st.button("下一条", icon=":material/arrow_forward:", width="stretch", disabled=st.session_state.case_cursor >= len(filtered) - 1):
-                st.session_state.case_cursor += 1
-                st.rerun()
+            st.button(
+                "下一条",
+                icon=":material/arrow_forward:",
+                width="stretch",
+                disabled=st.session_state.case_cursor >= len(filtered) - 1,
+                on_click=_go_next,
+            )
         with n4:
             st.toggle("裁决后自动下一条", key="auto_advance")
 
