@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-12-07T13:57:06+08:00",
+  "source_parquet": "hz_stage1_tagged_388k.parquet",
+  "indexed_brushing_hotspots": 41,
+  "benchmarks": {
+    "100k_waybills": {
+      "num_waybills": 100000,
+      "total_sec": 1.415,
+      "throughput_qps_single_core": 70674.3,
+      "avg_latency_us": 14.15,
+      "p50_latency_us": 12.5,
+      "p95_latency_us": 20.91,
+      "p99_latency_us": 28.1,
+      "route_breakdown": {
+        "FAST_PATH_PASS": 83108,
+        "ROUTE_TO_STAGE3_LLM": 11604,
+        "STAGE1_BRUSHING_INTERCEPT": 5277,
+        "STAGE1_NON_ADDR_NOTE": 4,
+        "STAGE2_CROSS_CITY_CONFLICT": 7
+      },
+      "stage1_2_offload_ratio": 0.884,
+      "stage3_llm_routing_ratio": 0.116,
+      "est_1m_waybills_single_core_sec": 14.1
+    },
+    "full_388k_waybills": {
+      "num_waybills": 388290,
+      "total_sec": 16.116,
+      "throughput_qps_single_core": 24093.0,
+      "avg_latency_us": 41.51,
+      "p50_latency_us": 23.7,
+      "p95_latency_us": 33.8,
+      "p99_latency_us": 41.5,
+      "route_breakdown": {
+        "FAST_PATH_PASS": 323445,
+        "ROUTE_TO_STAGE3_LLM": 43502,
+        "STAGE1_BRUSHING_INTERCEPT": 20767,
+        "STAGE1_NON_ADDR_NOTE": 39,
+        "STAGE2_CROSS_CITY_CONFLICT": 537
+      },
+      "stage1_2_offload_ratio": 0.888,
+      "stage3_llm_routing_ratio": 0.112,
+      "est_1m_waybills_single_core_sec": 41.5
+    }
+  }
+}
