@@ -1,0 +1,111 @@
+{
+  "generated_at": "2026-12-07T14:34:50+08:00",
+  "gpu": "Tesla T4",
+  "model_path": "/content/drive/MyDrive/hz_address_posttrain/models/qwen3_4b_sft_dpo_grpo_v1/final_lora",
+  "model_load_sec": 68.0,
+  "quantization": "4-bit NF4 (Unsloth FastLanguageModel)",
+  "decoding": "greedy (do_sample=False, max_new_tokens=256)",
+  "batch_benchmarks": [
+    {
+      "batch_size": 1,
+      "num_samples": 64,
+      "total_sec": 256.0,
+      "qps": 0.25,
+      "batch_p50_ms": 4033.1,
+      "batch_p95_ms": 4755.4,
+      "batch_p99_ms": 4896.6,
+      "amortized_ms_per_req": 4000.0,
+      "avg_input_tokens": 191.9,
+      "avg_output_tokens": 112.5,
+      "input_tokens_per_sec": 48.0,
+      "output_tokens_per_sec": 28.1,
+      "peak_vram_gb": 3.9,
+      "json_valid_rate": 1.0
+    },
+    {
+      "batch_size": 4,
+      "num_samples": 256,
+      "total_sec": 430.7,
+      "qps": 0.59,
+      "batch_p50_ms": 6708.5,
+      "batch_p95_ms": 7529.6,
+      "batch_p99_ms": 7884.4,
+      "amortized_ms_per_req": 1682.4,
+      "avg_input_tokens": 192.3,
+      "avg_output_tokens": 125.0,
+      "input_tokens_per_sec": 114.3,
+      "output_tokens_per_sec": 74.3,
+      "peak_vram_gb": 4.06,
+      "json_valid_rate": 1.0
+    },
+    {
+      "batch_size": 8,
+      "num_samples": 512,
+      "total_sec": 546.13,
+      "qps": 0.94,
+      "batch_p50_ms": 8447.2,
+      "batch_p95_ms": 9343.0,
+      "batch_p99_ms": 10100.8,
+      "amortized_ms_per_req": 1066.7,
+      "avg_input_tokens": 193.0,
+      "avg_output_tokens": 131.0,
+      "input_tokens_per_sec": 180.9,
+      "output_tokens_per_sec": 122.8,
+      "peak_vram_gb": 4.3,
+      "json_valid_rate": 1.0
+    },
+    {
+      "batch_size": 16,
+      "num_samples": 1200,
+      "total_sec": 764.64,
+      "qps": 1.57,
+      "batch_p50_ms": 10095.0,
+      "batch_p95_ms": 10953.3,
+      "batch_p99_ms": 12186.9,
+      "amortized_ms_per_req": 637.2,
+      "avg_input_tokens": 192.7,
+      "avg_output_tokens": 135.0,
+      "input_tokens_per_sec": 302.4,
+      "output_tokens_per_sec": 211.9,
+      "peak_vram_gb": 4.76,
+      "json_valid_rate": 1.0
+    }
+  ],
+  "best_batch_summary": {
+    "batch_size": 16,
+    "num_samples": 1200,
+    "total_sec": 764.64,
+    "qps": 1.57,
+    "batch_p50_ms": 10095.0,
+    "batch_p95_ms": 10953.3,
+    "batch_p99_ms": 12186.9,
+    "amortized_ms_per_req": 637.2,
+    "avg_input_tokens": 192.7,
+    "avg_output_tokens": 135.0,
+    "input_tokens_per_sec": 302.4,
+    "output_tokens_per_sec": 211.9,
+    "peak_vram_gb": 4.76,
+    "json_valid_rate": 1.0
+  },
+  "million_waybill_projection": {
+    "t4_hourly_rmb_assumption": 2.5,
+    "pure_llm_100pct": {
+      "llm_routing_ratio": 1.0,
+      "effective_funnel_qps": 1.57,
+      "gpu_hours_per_1m": 176.93,
+      "est_t4_cost_rmb_per_1m": 442.32
+    },
+    "funnel_conservative_25pct_llm": {
+      "llm_routing_ratio": 0.25,
+      "effective_funnel_qps": 6.28,
+      "gpu_hours_per_1m": 44.23,
+      "est_t4_cost_rmb_per_1m": 110.58
+    },
+    "funnel_actual_388k_hard_ratio_16_47pct": {
+      "llm_routing_ratio": 0.1647,
+      "effective_funnel_qps": 9.53,
+      "gpu_hours_per_1m": 29.14,
+      "est_t4_cost_rmb_per_1m": 72.85
+    }
+  }
+}

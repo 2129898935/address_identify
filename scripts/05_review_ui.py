@@ -423,8 +423,11 @@ if active_view == "总览与吞吐看板":
                 column_config={
                     "Pure EM": st.column_config.ProgressColumn("Pure EM%", min_value=0, max_value=100, format="%.1f%%"),
                     "刷单召回": st.column_config.ProgressColumn("刷单召回%", min_value=0, max_value=100, format="%.1f%%"),
+                    "刷单F1": st.column_config.ProgressColumn("刷单F1%", min_value=0, max_value=100, format="%.1f%%"),
+                    "区划修复": st.column_config.ProgressColumn("区划修复%", min_value=0, max_value=100, format="%.1f%%"),
+                    "AOI精确": st.column_config.ProgressColumn("AOI精确%", min_value=0, max_value=100, format="%.1f%%"),
                     "Macro-F1": st.column_config.ProgressColumn("5类 Macro-F1", min_value=0, max_value=100, format="%.2f%%"),
-                    "误改FCR": st.column_config.NumberColumn("误改率 FCR%", format="%.2f%%"),
+                    "误改FCR": st.column_config.NumberColumn("误改率 FCR% (越低越好)", format="%.2f%%"),
                 },
                 alt="Quantitative gate metrics across all five post-training and full-funnel stages",
             )
