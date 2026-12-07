@@ -1,0 +1,84 @@
+# Hangzhou Waybill Address Normalization — Cartographic Logistics Dispatch Theme
+# Dual Light/Dark mode with high-contrast dark slate sidebar and compact dashboard padding.
+
+[theme]
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+headingFont = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 14
+baseFontWeight = 400
+codeFontSize = "0.84rem"
+codeFontWeight = 400
+headingFontSizes = ["26px", "20px", "16px", "14px", "13px", "12px"]
+headingFontWeights = [700, 600, 600, 600, 500, 500]
+metricValueFontSize = "1.85rem"
+metricValueFontWeight = 700
+baseRadius = "6px"
+buttonRadius = "6px"
+linkUnderline = false
+paddingTop = "1.25rem"
+paddingBottom = "2rem"
+
+[theme.light]
+primaryColor = "#0F5C6E"
+backgroundColor = "#F7F9FA"
+secondaryBackgroundColor = "#EDF2F4"
+textColor = "#102029"
+borderColor = "#D2DDE3"
+linkColor = "#0F5C6E"
+codeBackgroundColor = "#E6EEF2"
+codeTextColor = "#102029"
+greenColor = "#1C7C54"
+orangeColor = "#B86B11"
+redColor = "#B83B3B"
+blueColor = "#25638A"
+violetColor = "#6B5CA5"
+grayColor = "#556873"
+dataframeBorderColor = "#D2DDE3"
+dataframeHeaderBackgroundColor = "#132A36"
+dataframeHeaderTextColor = "#F7F9FA"
+chartCategoricalColors = ["#0F5C6E", "#1C7C54", "#C47A1C", "#B83B3B", "#3B6FA0", "#6B5CA5", "#556873"]
+
+[theme.light.sidebar]
+backgroundColor = "#102029"
+secondaryBackgroundColor = "#182E3A"
+textColor = "#EBF2F5"
+borderColor = "#264252"
+primaryColor = "#268DA3"
+linkColor = "#7CD0E2"
+codeBackgroundColor = "#182E3A"
+codeTextColor = "#EBF2F5"
+paddingTop = "1rem"
+paddingBottom = "1.5rem"
+
+[theme.dark]
+primaryColor = "#268DA3"
+backgroundColor = "#0D161B"
+secondaryBackgroundColor = "#14222A"
+textColor = "#E6EEF2"
+borderColor = "#243844"
+linkColor = "#6CCAE0"
+codeBackgroundColor = "#192A34"
+codeTextColor = "#E6EEF2"
+greenColor = "#38B884"
+orangeColor = "#E09A3E"
+redColor = "#E06666"
+blueColor = "#5DA0D4"
+violetColor = "#9E8CE0"
+grayColor = "#8DA2AE"
+dataframeBorderColor = "#243844"
+dataframeHeaderBackgroundColor = "#1A2E38"
+dataframeHeaderTextColor = "#E6EEF2"
+chartCategoricalColors = ["#38B2C8", "#48C78E", "#E5A03D", "#E56B6B", "#6BA3D6", "#9E8CE0", "#8DA2AE"]
+
+[theme.dark.sidebar]
+backgroundColor = "#091014"
+secondaryBackgroundColor = "#111E26"
+textColor = "#E6EEF2"
+borderColor = "#1E303B"
+primaryColor = "#268DA3"
+linkColor = "#6CCAE0"
+codeBackgroundColor = "#111E26"
+codeTextColor = "#E6EEF2"
+paddingTop = "1rem"
+paddingBottom = "1.5rem"
