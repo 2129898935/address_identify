@@ -15,6 +15,7 @@ import json
 import os
 import re
 import time
+import urllib.request
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -140,29 +141,63 @@ def infer_gguf(llm, addr: str) -> tuple[dict[str, Any], str]:
     return parsed, raw_text
 
 
+def infer_remote_api(base_url: str, addr: str) -> tuple[dict[str, Any], str]:
+    endpoint = base_url.rstrip("/") + "/normalize"
+    payload = json.dumps({"address": addr}, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(
+        endpoint,
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    raw_pred = data.get("prediction", {})
+    parsed = AddressNormOutput.model_validate(raw_pred).model_dump()
+    return parsed, str(data.get("raw_text", ""))
+
+
 # ---------------------------------------------------------------------------
 # UI Layout (Minimal Centered Dispatch Tester)
 # ---------------------------------------------------------------------------
 funnel_mod, engine, brushing_keys = load_stage12_resources()
 gguf_path = find_gguf_path()
 
+if "remote_api_url" not in st.session_state:
+    st.session_state.remote_api_url = ""
+
+remote_url = (st.session_state.remote_api_url or "").strip().rstrip("/")
+backend_ready = bool(remote_url) or (gguf_path is not None)
+
 with st.container(horizontal=True, vertical_alignment="center"):
     st.title("杭州运单地址实时校勘测试", icon=":material/edit_location_alt:", anchor=False)
-    if gguf_path:
+    if remote_url:
+        st.badge("Colab T4 接口模式", icon=":material/cloud_done:", color="green")
+    elif gguf_path:
         st.badge("本地 GGUF 已就绪", icon=":material/memory:", color="green")
     else:
-        st.badge("待下载 GGUF", icon=":material/cloud_download:", color="orange")
+        st.badge("规则预览模式", icon=":material/link:", color="orange")
 
-st.caption("输入任意杭州运单地址，实时调用本地 Qwen3-4B GRPO 模型与 Exp-4 规则护栏输出标准 8 字段结果。")
+st.caption("输入任意杭州运单地址，实时调用 Qwen3-4B GRPO 模型与 Exp-4 规则护栏输出标准 8 字段结果。")
 
-if not gguf_path:
-    st.warning(
-        "尚未检测到本地模型文件。请先在 Colab 运行 `notebooks/colab_06_export_gguf.ipynb`，"
-        "将导出的单文件下载至：`outputs/models/qwen3_4b_grpo_q4_k_m.gguf` 后刷新本页。\n\n"
-        "在下载完成前，下方仍可直接体验 Stage 1 群体反刷单/物理边界与 Stage 2 区划规则判定。",
-        title="等待本地 GGUF 模型文件 (~2.5 GB)",
-        icon=":material/download:",
-    )
+# Connection bar (Colab API URL — zero download!)
+with st.container(border=True):
+    url_col, chk_col = st.columns([4, 1.3], vertical_alignment="bottom")
+    with url_col:
+        st.text_input(
+            "Colab T4 推理接口 URL（运行 notebooks/colab_07_serve_api.ipynb 后粘贴）",
+            key="remote_api_url",
+            placeholder="https://xxxx.trycloudflare.com（留空则自动尝试本地 GGUF）",
+        )
+    with chk_col:
+        if st.button("测试连通性", icon=":material/wifi_tethering:", width="stretch", disabled=not bool(st.session_state.remote_api_url.strip())):
+            try:
+                u = st.session_state.remote_api_url.strip().rstrip("/") + "/health"
+                with urllib.request.urlopen(u, timeout=10) as r:
+                    info = json.loads(r.read().decode("utf-8"))
+                st.success(f"已连接：{info.get('gpu', 'GPU')} ({info.get('model', 'GRPO')})", icon=":material/check_circle:")
+            except Exception as exc:
+                st.error(f"连接失败：{exc}", icon=":material/error:")
 
 # Session state for input box
 if "demo_input_addr" not in st.session_state:
@@ -202,15 +237,26 @@ if run_clicked:
         stats: Counter = Counter()
 
         t_llm = 0.0
-        raw_llm_text = ""
-        if gguf_path:
+        backend_label = "未加载（规则预览模式）"
+        active_url = (st.session_state.remote_api_url or "").strip().rstrip("/")
+        if active_url:
+            t0 = time.perf_counter()
+            try:
+                with st.spinner("正在调用 Colab T4 GRPO 模型推理..."):
+                    llm_out, _ = infer_remote_api(active_url, proc_in)
+                t_llm = time.perf_counter() - t0
+                backend_label = f"Colab T4 远程推理：{t_llm:.2f} s"
+            except Exception as exc:
+                st.error(f"调用 Colab 接口失败：{exc}", title="远程推理请求失败", icon=":material/error:")
+                st.stop()
+        elif gguf_path:
             llm = load_local_gguf(str(gguf_path))
             t0 = time.perf_counter()
             with st.spinner("本地 CPU 推理中（i7-12700 多线程，通常 4~6 秒）..."):
-                llm_out, raw_llm_text = infer_gguf(llm, proc_in)
+                llm_out, _ = infer_gguf(llm, proc_in)
             t_llm = time.perf_counter() - t0
+            backend_label = f"本地 GGUF 推理：{t_llm:.2f} s"
         else:
-            # Rule-only preview fallback before GGUF is downloaded
             norm_a = normalize_text_lossless(proc_in)
             d_n, t_n, _ = funnel_mod.detect_input_district_township(norm_a, engine)
             llm_out = AddressNormOutput(
@@ -281,8 +327,7 @@ if run_clicked:
                 fired = [hit_map.get(k, k) for k in stats]
                 st.info(" ｜ ".join(fired), title="Exp-4 规则护栏触发记录", icon=":material/shield:")
 
-            llm_timing_str = f"本地 GGUF 推理：{t_llm:.2f} s" if gguf_path else "本地 GGUF：未加载（当前为规则预览模式）"
-            st.caption(f"{llm_timing_str}  ｜  Stage 1/2 CPU 护栏：{t_cpu_ms:.2f} ms")
+            st.caption(f"{backend_label}  ｜  Stage 1/2 CPU 护栏：{t_cpu_ms:.2f} ms")
 
             with st.expander("查看完整 8 字段 JSON 输出", icon=":material/data_object:"):
                 st.json(final_out)
